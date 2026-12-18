@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamuna Riverbank Erosion Atlas · Sirajganj–Kazipur–Bhuapur</title>
+<meta name="description" content="An open, satellite-derived record of how much land the Jamuna took each year (2018–2026) and a back-tested map of where it is likely to strike next.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Sentinel-2 · open data · back-tested</p>
+    <h1>Jamuna Riverbank Erosion Atlas</h1>
+    <p class="place">Sirajganj · Kazipur · Bhuapur reach, Bangladesh</p>
+    <p class="lede">Every monsoon the Jamuna takes farmland, homes and chars. This atlas measures how much land was lost each year from public satellite images, and estimates <strong>where the river is most likely to strike next</strong>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Headline numbers"></section>
+
+  <section id="atlas">
+    <h2>The atlas</h2>
+    <p class="sub">Pick a monsoon to see what changed between two dry seasons, or switch to the forecast for 2027.</p>
+    <div class="controls" id="controls" role="tablist" aria-label="Choose period"></div>
+    <div class="grid">
+      <div class="mapwrap">
+        <svg id="map" role="img" aria-label="Map of the river reach showing eroded land"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="years">
+    <h2>Land lost, year by year</h2>
+    <p class="sub">Dark = <em>confirmed</em> (still river a year later). Pale = <em>provisional</em> (river in the next dry season, not yet confirmed, and part of it may be low land that was only flooded).</p>
+    <svg id="bar-years" viewBox="0 0 900 330"></svg>
+  </section>
+
+  <section id="places">
+    <h2>Who is most affected</h2>
+    <div class="two">
+      <div><h3>Confirmed land lost by upazila, 2018–2024 (ha)</h3><svg id="bar-up" viewBox="0 0 440 300"></svg></div>
+      <div><h3>Forecast: people living in the highest-risk cells, by upazila</h3><svg id="bar-hot" viewBox="0 0 440 300"></svg><p class="note">Population from WorldPop 2020 (modelled). A guide to where people are, not a count of those who will be displaced.</p></div>
+    </div>
+  </section>
+
+  <section id="forecast">
+    <h2>Can the next strike be predicted?</h2>
+    <p class="sub">Each 500 m cell with bank land is scored using only past seasons, then tested on years the model had never seen (2021–2025).</p>
+    <div class="two">
+      <div><h3>Average precision (random ≈ <span id="base"></span>)</h3><svg id="bar-fc" viewBox="0 0 440 250"></svg></div>
+      <div id="fc-text" class="findings"></div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>Limitations</h2>
+    <ul id="limits-list" class="limits"></ul>
+  </section>
+
+  <section id="how">
+    <h2>How it is made</h2>
+    <ol class="steps">
+      <li>For each dry season (Jan–Mar, 2017–2026) the clearest Sentinel-2 images are cloud-masked and combined into one water index (MNDWI) per pixel (20 m).</li>
+      <li>One global threshold turns it into a river mask. Only the main connected river is kept, so flooded rice fields are ignored.</li>
+      <li><strong>Eroded land</strong> = land in two consecutive dry seasons that is river in the next one. <strong>Confirmed</strong> = still river the season after.</li>
+      <li>People are estimated from the WorldPop 2020 grid; places come from geoBoundaries upazila outlines.</li>
+      <li>The forecast scores 500 m cells with LightGBM on channel-context features and is judged only on later years.</li>
+    </ol>
+    <p class="fine">Data: Copernicus Sentinel-2 L2A (via Earth Search), WorldPop (CC BY 4.0), geoBoundaries (CC BY 3.0 IGO). Research prototype; not an official warning system.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p>Md. Fahim Karim · <a href="https://github.com/fahimkarim01/river-erosion-atlas">Source on GitHub</a> · MIT License</p></div></footer>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
